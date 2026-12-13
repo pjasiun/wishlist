@@ -15,6 +15,9 @@ import Loader from './Loader'
 import ConfirmDialog from './ConfirmDialog'
 import GiftCard from './GiftCard'
 
+const hideReservation =
+  new URLSearchParams(window.location.search).get('reservation') === 'hide'
+
 function App({ isPWA }) {
   const [data, setData] = useState([])
   const [reseration, setReseration] = useState({
@@ -113,7 +116,11 @@ function App({ isPWA }) {
           >
             {data.map((item) => (
               <SwiperSlide key={item.id} className="App-SwiperSlide">
-                <GiftCard data={item} onBooking={() => openConfirm(item.id)} />
+                <GiftCard
+                  data={item}
+                  hideReservation={hideReservation}
+                  onBooking={() => openConfirm(item.id)}
+                />
               </SwiperSlide>
             ))}
           </Swiper>

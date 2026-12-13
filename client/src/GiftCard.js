@@ -10,17 +10,19 @@ import LabeledUrl, { isValidUrl } from './LabeledUrl'
 
 import { Card, CardContent } from '@mui/material'
 
-function GiftCard({ data, onBooking }) {
+function GiftCard({ data, hideReservation, onBooking }) {
+  const showBooked = !hideReservation && data.isBooked
+
   return (
     <div className="GiftCard-frame">
       <Card className="GiftCard">
         <CardContent className="GiftCard-content">
           <div className="GiftCard-header">
-            <h2 className={data.isBooked ? 'GiftCard-header-booked' : ''}>
+            <h2 className={showBooked ? 'GiftCard-header-booked' : ''}>
               {data.title}
             </h2>
             <div className="GiftCard-bookbutton">
-              {data.isBookable ? (
+              {!hideReservation && data.isBookable ? (
                 data.isBooked ? (
                   <Button variant="contained" disabled>
                     Zarezerwowane
