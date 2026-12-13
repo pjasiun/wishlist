@@ -15,9 +15,23 @@ import Loader from './Loader'
 import ConfirmDialog from './ConfirmDialog'
 import GiftCard from './GiftCard'
 
-// Only cards this close to the visible one keep their photo loaded, so the
-// memory use does not grow with the length of the list.
-const IMAGE_RANGE = 2
+// Only slides this close to the visible one render their card; the rest stay
+// empty, so memory use on iOS does not grow with the length of the list.
+const RENDER_RANGE = 2
+
+const theme = createTheme({
+  typography: {
+    fontFamily: ['Noto Sans Variable'],
+  },
+  palette: {
+    primary: {
+      light: '#ECFFE6',
+      main: '#399918',
+      dark: '#266c0e',
+      contrastText: '#fff',
+    },
+  },
+})
 
 const hideReservation =
   new URLSearchParams(window.location.search).get('reservation') === 'hide'
@@ -101,20 +115,6 @@ function App({ isPWA }) {
     [data, reseration]
   )
 
-  const theme = createTheme({
-    typography: {
-      fontFamily: ['Noto Sans Variable'],
-    },
-    palette: {
-      primary: {
-        light: '#ECFFE6',
-        main: '#399918',
-        dark: '#266c0e',
-        contrastText: '#fff',
-      },
-    },
-  })
-
   return (
     <div className="App">
       <ThemeProvider theme={theme}>
@@ -140,12 +140,13 @@ function App({ isPWA }) {
           >
             {data.map((item, index) => (
               <SwiperSlide key={item.id} className="App-SwiperSlide">
-                <GiftCard
-                  data={item}
-                  showImage={Math.abs(index - activeIndex) <= IMAGE_RANGE}
-                  hideReservation={hideReservation}
-                  onBooking={() => openConfirm(item.id)}
-                />
+                {Math.abs(index - activeIndex) <= RENDER_RANGE ? (
+                  <GiftCard
+                    data={item}
+                    hideReservation={hideReservation}
+                    onBooking={() => openConfirm(item.id)}
+                  />
+                ) : null}
               </SwiperSlide>
             ))}
           </Swiper>
