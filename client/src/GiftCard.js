@@ -10,7 +10,7 @@ import LabeledUrl, { isValidUrl } from './LabeledUrl'
 
 import { Card, CardContent } from '@mui/material'
 
-function GiftCard({ data, hideReservation, onBooking }) {
+function GiftCard({ data, showImage = true, hideReservation, onBooking }) {
   const showBooked = !hideReservation && data.isBooked
 
   return (
@@ -37,7 +37,11 @@ function GiftCard({ data, hideReservation, onBooking }) {
               )}
             </div>
           </div>
-          <img className="GiftCard-photo" src={data.image} alt={data.title} />
+          {showImage ? (
+            <img className="GiftCard-photo" src={data.image} alt={data.title} />
+          ) : (
+            <div className="GiftCard-photo-placeholder" />
+          )}
           <div className="GiftCard-details">
             <DetailsRow
               show={data.priority}

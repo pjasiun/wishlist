@@ -15,30 +15,53 @@ import Loader from './Loader'
 import ConfirmDialog from './ConfirmDialog'
 import GiftCard from './GiftCard'
 
+// Only cards this close to the visible one keep their photo loaded, so the
+// memory use does not grow with the length of the list.
+const IMAGE_RANGE = 2
+
 const hideReservation =
   new URLSearchParams(window.location.search).get('reservation') === 'hide'
 
 function App({ isPWA }) {
   const [data, setData] = useState([])
+  const [activeIndex, setActiveIndex] = useState(0)
   const [reseration, setReseration] = useState({
     state: 'NONE',
     pageId: '',
   })
 
   useEffect(() => {
-    async function init() {
-      setData([])
+    let loading = false
 
-      const data = await getData()
+    async function load() {
+      if (loading) {
+        return
+      }
+      loading = true
+      try {
+        setData(await getData())
+      } finally {
+        loading = false
+      }
+    }
 
-      setData(data)
+    // In the installed app, refresh the list in place when it comes back to
+    // the foreground. Do not clear it first: rebuilding every card (and
+    // decoding every image) on each app switch exhausts memory on iOS.
+    function onVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        load().catch(() => {})
+      }
     }
 
     if (isPWA) {
-      window.addEventListener('visibilitychange', init)
+      document.addEventListener('visibilitychange', onVisibilityChange)
     }
 
-    init()
+    load()
+
+    return () =>
+      document.removeEventListener('visibilitychange', onVisibilityChange)
   }, [isPWA])
 
   const openConfirm = useCallback(
@@ -113,11 +136,13 @@ function App({ isPWA }) {
               enabled: true,
             }}
             className="App-Swiper"
+            onActiveIndexChange={(swiper) => setActiveIndex(swiper.activeIndex)}
           >
-            {data.map((item) => (
+            {data.map((item, index) => (
               <SwiperSlide key={item.id} className="App-SwiperSlide">
                 <GiftCard
                   data={item}
+                  showImage={Math.abs(index - activeIndex) <= IMAGE_RANGE}
                   hideReservation={hideReservation}
                   onBooking={() => openConfirm(item.id)}
                 />
